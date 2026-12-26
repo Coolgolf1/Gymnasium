@@ -1,25 +1,102 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../../../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-6H9C8TWXZ8";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="A standard API for reinforcement learning and a diverse set of reference environments (formerly Gym)">
-    <meta property="og:title" content="Gymnasium Documentation" />
+    <meta property="og:title" content="Action Masking in the Taxi Environment" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="A standard API for reinforcement learning and a diverse set of reference environments (formerly Gym)" />
-    <meta property="og:url" content="https://gymnasium.farama.org/tutorials/training_agents/action_masking_taxi.html" /><meta property="og:image" content="https://gymnasium.farama.org/_static/img/gymnasium-github.png" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex/" /><link rel="search" title="Search" href="../../../search/" /><link rel="next" title="Solving Blackjack with Tabular Q-Learning" href="../blackjack_q_learning/" /><link rel="prev" title="Training Agents" href="../" />
-        <link rel="canonical" href="https://gymnasium.farama.org/tutorials/training_agents/action_masking_taxi.html" />
+    <meta property="og:url" content="https://gymnasium.farama.org/tutorials/training_agents/action_masking_taxi/" /><meta property="og:image" content="https://gymnasium.farama.org/_static/img/gymnasium-github.png" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link rel="shortcut icon" href="../../../_static/favicon.png"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.1 -->
+<link rel="alternate" type="text/markdown" href="../action_masking_taxi.md" /><link rel="index" title="Index" href="../../../genindex/" /><link rel="search" title="Search" href="../../../search/" /><link rel="next" title="Solving Blackjack with Tabular Q-Learning" href="../blackjack_q_learning/" /><link rel="prev" title="Training Agents" href="../" />
+        <link rel="canonical" href="https://gymnasium.farama.org/tutorials/training_agents/action_masking_taxi/" />
+
+    <link rel="shortcut icon" href="../../../_static/favicon.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.5 -->
         <title>Action Masking in the Taxi Environment - Gymnasium Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast.css?v=9fbfb63d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast.css?v=b3f69a25" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=61a4c737" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast-extensions.css?v=42bfddca" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast-extensions.css?v=e06adabd" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/copybutton.css?v=a6a596f6" />
     
     
 
@@ -45,12 +122,21 @@
     }
   }
 </style></head>
-  <body>
+  <body data-theme="auto">
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.body.dataset.theme = theme;
+      } catch {
+        // Storage may be blocked. The system preference still works.
+      }
+    </script>
+    <a class="skip-link" href="#celshast-main">Skip to content</a>
     <header class="farama-header" aria-label="Farama header">
       <div class="farama-header__container">
         <div class="farama-header__left--mobile">
           <label class="nav-overlay-icon" for="__navigation">
-            <div class="visually-hidden">Toggle site navigation sidebar</div>
+            <span class="visually-hidden">Toggle site navigation</span>
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <defs></defs>
               <line x1="0.5" y1="4" x2="23.5" y2="4"></line>
@@ -61,27 +147,28 @@
         </div>
         <div class="farama-header__left farama-header__center--mobile">
           <a href="../../../">
-              <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt="Light Logo"/>
-              <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt="Dark Logo"/>
+              <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt=""/>
+              <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt=""/>
             <span class="farama-header__title">Gymnasium Documentation</span>
           </a>
         </div>
         <div class="farama-header__right">
+          <noscript><a href="https://farama.org">Farama</a></noscript>
           <div class="farama-header-menu">
-            <button class="farama-header-menu__btn" aria-label="Open Farama Menu" aria-expanded="false" aria-haspopup="true" aria-controls="farama-menu">
-              <img class="farama-black-logo-invert" src="../../../_static/img/farama-logo-header.svg">
-              <svg viewBox="0 0 24 24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <button class="farama-header-menu__btn" aria-label="Open Farama menu" aria-expanded="false" aria-haspopup="dialog" aria-controls="farama-menu">
+              <img class="farama-black-logo-invert" src="../../../_static/img/farama-logo-header.svg" alt="">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <polyline style="stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-width: 2px;" points="1 7 12 18 23 7"></polyline>
               </svg>
             </button>
-            <div class="farama-header-menu-container farama-hidden" aria-hidden="true" id="farama-menu">
+            <dialog class="farama-header-menu-container" aria-label="Farama Foundation" id="farama-menu">
               <div class="farama-header-menu__header">
                 <a href="https://farama.org">
-                  <img class="farama-header-menu__logo farama-white-logo-invert" src="../../../_static/img/farama_solid_white.svg" alt="Farama Foundation logo">
+                  <img class="farama-header-menu__logo farama-white-logo-invert" src="../../../_static/img/farama_solid_white.svg" alt="">
                   <span>Farama Foundation</span>
                 </a>
                 <div class="farama-header-menu-header__right">
-                  <button id="farama-close-menu">
+                  <button id="farama-close-menu" aria-label="Close Farama menu" autofocus>
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"
                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-close">
                       <line x1="3" y1="21" x2="21" y2="3"></line>
@@ -91,18 +178,14 @@
                 </div>
               </div>
               <div class="farama-header-menu__body">
-                <!-- Response from farama.org/api/projects.json -->
+                <a href="https://farama.org">Browse Farama projects</a>
               </div>
-            </div>
+            </dialog>
           </div>
         </div>
       </div>
     </header>
 
-    
-    <script>
-      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
-    </script>
     
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
@@ -176,37 +259,13 @@
 </label>
 
 <div class="page">
-  <!--<header class="mobile-header">
-    <div class="header-left">
-      <label class="nav-overlay-icon" for="__navigation">
-        <div class="visually-hidden">Toggle site navigation sidebar</div>
-        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
-      </label>
-    </div>
-    <div class="header-center">
-      <a href="../../../"><div class="brand">Gymnasium Documentation</div></a>
-    </div>
-    <div class="header-right">
-      <div class="theme-toggle-container theme-toggle-header">
-        <button class="theme-toggle">
-          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
-          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
-          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
-          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
-        </button>
-      </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
-        <div class="visually-hidden">Toggle table of contents sidebar</div>
-        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
-      </label>
-    </div>
-  </header>-->
-  <aside class="sidebar-drawer">
+  <aside class="sidebar-drawer" id="site-navigation" aria-label="Site navigation">
     <div class="sidebar-container">
       
-      <div class="sidebar-sticky"><a class="farama-sidebar__title" href="../../../">
-      <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt="Light Logo"/>
-      <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt="Dark Logo"/>
+      <div class="sidebar-sticky">
+        <button class="drawer-close" aria-label="Close navigation">&times;</button><a class="farama-sidebar__title" href="../../../">
+      <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt=""/>
+      <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt=""/>
     <span class="farama-header__title">Gymnasium Documentation</span>
   </a><form class="sidebar-search-container" method="get" action="../../../search/" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -227,13 +286,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/env/">Env</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/registry/">Make and register</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/spaces/">Spaces</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Spaces</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/spaces/">Spaces</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="visually-hidden">Toggle navigation of Spaces</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/spaces/fundamental/">Fundamental Spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/spaces/composite/">Composite Spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/spaces/utils/">Spaces Utils</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/wrappers/">Wrappers</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of Wrappers</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/wrappers/">Wrappers</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="visually-hidden">Toggle navigation of Wrappers</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/table/">List of Wrappers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/misc_wrappers/">Misc Wrappers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/action_wrappers/">Action Wrappers</a></li>
@@ -241,19 +300,21 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/reward_wrappers/">Reward Wrappers</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/vector/">Vectorize</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of Vectorize</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/vector/">Vectorize</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="visually-hidden">Toggle navigation of Vectorize</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/wrappers/">Wrappers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/vector/autoreset/">Autoreset Mode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/async_vector_env/">AsyncVectorEnv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/sync_vector_env/">SyncVectorEnv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/utils/">Utility functions</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/utils/">Utility functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/typing/">Typing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/functional/">Functional Env</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Environments</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/classic_control/">Classic Control</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of Classic Control</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/classic_control/">Classic Control</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="visually-hidden">Toggle navigation of Classic Control</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/acrobot/">Acrobot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/cart_pole/">Cart Pole</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/mountain_car_continuous/">Mountain Car Continuous</a></li>
@@ -261,20 +322,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/pendulum/">Pendulum</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/box2d/">Box2D</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Box2D</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/box2d/">Box2D</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="visually-hidden">Toggle navigation of Box2D</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/box2d/bipedal_walker/">Bipedal Walker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/box2d/car_racing/">Car Racing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/box2d/lunar_lander/">Lunar Lander</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/toy_text/">Toy Text</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of Toy Text</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/toy_text/">Toy Text</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="visually-hidden">Toggle navigation of Toy Text</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/blackjack/">Blackjack</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/taxi/">Taxi</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/cliff_walking/">Cliff Walking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/frozen_lake/">Frozen Lake</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/mujoco/">MuJoCo</a><input class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><div class="visually-hidden">Toggle navigation of MuJoCo</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/mujoco/">MuJoCo</a><input class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="visually-hidden">Toggle navigation of MuJoCo</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/ant/">Ant</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/half_cheetah/">Half Cheetah</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/hopper/">Hopper</a></li>
@@ -288,23 +349,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/walker2d/">Walker2D</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../../environments/atari/">Atari</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../environments/atari/">Atari (moved to the Arcade Learning Environment)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../environments/third_party_environments/">External Environments</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
 <ul class="current">
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../gymnasium_basics/">Gymnasium Basics</a><input class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><div class="visually-hidden">Toggle navigation of Gymnasium Basics</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../gymnasium_basics/">Gymnasium Basics</a><input class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="visually-hidden">Toggle navigation of Gymnasium Basics</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../gymnasium_basics/environment_creation/">Make your own custom environment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gymnasium_basics/handling_time_limits/">Handling Time Limits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gymnasium_basics/implementing_custom_wrappers/">Implementing Custom Wrappers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gymnasium_basics/load_quadruped_model/">Load custom quadruped robot environments</a></li>
 </ul>
 </li>
-<li class="toctree-l1 current has-children"><a class="reference internal" href="../">Training Agents</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><div class="visually-hidden">Toggle navigation of Training Agents</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Action Masking in the Taxi Environment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#running-the-experiment">Running the Experiment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#visualizing-results">Visualizing Results</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#results-analysis">Results Analysis</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">Training Agents</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="visually-hidden">Toggle navigation of Training Agents</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
+<li class="toctree-l2 current current-page"><a aria-current="page" class="current reference internal" href="#">Action Masking in the Taxi Environment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../blackjack_q_learning/">Solving Blackjack with Tabular Q-Learning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../frozenlake_q_learning/">Solving Frozenlake with Tabular Q-Learning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../mujoco_reinforce/">Training using REINFORCE for Mujoco</a></li>
@@ -315,11 +373,12 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/Gymnasium">Github</a></li>
-<li class="toctree-l1"><a class="reference external" href="https://arxiv.org/abs/2407.17032">Paper</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/d7ff1795e8527f6443371c3933bdb52b-Abstract-Datasets_and_Benchmarks_Track.html">Paper</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../gymnasium_release_notes/">Gymnasium Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../gym_release_notes/">Gym Release Notes</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/Gymnasium">GitHub</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/Gymnasium/blob/main/docs/README.md">Contribute to the Docs</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://discord.gg/PfR7a79FpQ">Farama Discord</a></li>
 </ul>
 
 </div>
@@ -356,7 +415,7 @@
   </a>
 </div><div class="theme-toggle-container theme-toggle-content">
               <button class="theme-toggle" title="Toggle color theme">
-                <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+                <span class="visually-hidden">Toggle color theme</span>
                 <svg class="theme-icon-when-auto">
                   <use href="#svg-sun-half"></use>
                 </svg>
@@ -369,13 +428,13 @@
               </button>
             </div>
             <label class="toc-overlay-icon toc-content-icon" for="__toc">
-              <div class="visually-hidden">Toggle table of contents sidebar</div>
+              <span class="visually-hidden">Toggle table of contents</span>
               <i class="icon"><svg>
                   <use href="#svg-toc"></use>
                 </svg></i>
             </label>
           </div>
-          <article role="main">
+          <article role="main" id="celshast-main" tabindex="-1">
             
             <div class="sphx-glr-example-title admonition note">
 <p class="admonition-title">Note</p>
@@ -383,7 +442,9 @@
 </div>
 <section id="action-masking-in-the-taxi-environment">
 <span id="sphx-glr-tutorials-training-agents-action-masking-taxi-py"></span><h1>Action Masking in the Taxi Environment<a class="headerlink" href="#action-masking-in-the-taxi-environment" title="Link to this heading">¶</a></h1>
-<p>This tutorial demonstrates how to use action masking in the Taxi environment to improve reinforcement learning performance by preventing invalid actions.</p>
+<p>This tutorial demonstrates how to use action masking in the Taxi environment to improve reinforcement learning performance by preventing invalid actions.
+It assumes familiarity with tabular Q-learning, for example from <a class="reference internal" href="../blackjack_q_learning/"><span class="doc">Solving Blackjack with Tabular Q-Learning</span></a>.</p>
+<p>Dependencies: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;gymnasium[toy-text]&quot;</span> <span class="pre">matplotlib</span></code>.</p>
 <p>The Taxi environment is a classic grid world problem where a taxi needs to pick up a passenger and drop them off at their destination. In this environment, not all actions are valid at every state - for example, you can’t drive through walls or pick up a passenger when you’re not at their location.</p>
 <p>Action masking is a technique that helps reinforcement learning agents avoid selecting invalid actions by providing a binary mask that indicates which actions are valid in the current state. This can significantly improve learning efficiency and performance.</p>
 <section id="understanding-the-taxi-environment">
@@ -404,13 +465,12 @@ This mask is a binary array where 1 indicates a valid action and 0 indicates an 
 <h2>How Action Masking Works<a class="headerlink" href="#how-action-masking-works" title="Link to this heading">¶</a></h2>
 <p>Action masking works by constraining the agent’s action selection to only valid actions:</p>
 <ol class="arabic simple">
-<li><p>During exploration: When selecting random actions, we only choose from the set of valid actions</p></li>
-<li><p>During exploitation: When selecting the best action based on Q-values, we only consider Q-values for valid actions</p></li>
-<li><p>During Q-learning updates: We compute the maximum future Q-value only over valid actions in the next state</p></li>
+<li><p>During exploration: when selecting random actions, we only choose from the set of valid actions.</p></li>
+<li><p>During exploitation: when selecting the best action based on Q-values, we only consider Q-values for valid actions.</p></li>
+<li><p>During Q-learning updates: we compute the maximum future Q-value only over valid actions in the next state.</p></li>
 </ol>
 <p>Let’s implement this step by step:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -433,7 +493,7 @@ This mask is a binary array where 1 indicates a valid action and 0 indicates an 
 <span class="w">    </span><span class="sd">"""Train a Q-learning agent with or without action masking."""</span>
     <span class="c1"># Set random seeds for reproducibility</span>
     <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
-    <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
 
     <span class="c1"># Initialize Q-table</span>
     <span class="n">n_states</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">observation_space</span><span class="o">.</span><span class="n">n</span>
@@ -447,23 +507,18 @@ This mask is a binary array where 1 indicates a valid action and 0 indicates an 
         <span class="c1"># Reset environment</span>
         <span class="n">state</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span> <span class="o">+</span> <span class="n">episode</span><span class="p">)</span>
         <span class="n">total_reward</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">terminated</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="n">truncated</span> <span class="o">=</span> <span class="kc">False</span>
 
-        <span class="k">while</span> <span class="ow">not</span> <span class="p">(</span><span class="n">done</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">):</span>
+        <span class="k">while</span> <span class="ow">not</span> <span class="p">(</span><span class="n">terminated</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">):</span>
             <span class="c1"># Get action mask if using it</span>
             <span class="n">action_mask</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"action_mask"</span><span class="p">]</span> <span class="k">if</span> <span class="n">use_action_mask</span> <span class="k">else</span> <span class="kc">None</span>
 
             <span class="c1"># Epsilon-greedy action selection with masking</span>
             <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">epsilon</span><span class="p">:</span>
-                <span class="c1"># Random action selection</span>
-                <span class="k">if</span> <span class="n">use_action_mask</span><span class="p">:</span>
-                    <span class="c1"># Only select from valid actions</span>
-                    <span class="n">valid_actions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">action_mask</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-                    <span class="n">action</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">valid_actions</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># Select from all actions</span>
-                    <span class="n">action</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_actions</span><span class="p">)</span>
+                <span class="c1"># Random action selection. ``Discrete.sample`` accepts a mask and</span>
+                <span class="c1"># only samples actions where the mask is 1.</span>
+                <span class="n">action</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">mask</span><span class="o">=</span><span class="n">action_mask</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># Greedy action selection</span>
                 <span class="k">if</span> <span class="n">use_action_mask</span><span class="p">:</span>
@@ -478,27 +533,30 @@ This mask is a binary array where 1 indicates a valid action and 0 indicates an 
                     <span class="n">action</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">])</span>
 
             <span class="c1"># Take action and observe result</span>
-            <span class="n">next_state</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">done</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+            <span class="n">next_state</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
             <span class="n">total_reward</span> <span class="o">+=</span> <span class="n">reward</span>
 
             <span class="c1"># Q-learning update</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">done</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">use_action_mask</span><span class="p">:</span>
-                    <span class="c1"># Only consider valid next actions for bootstrapping</span>
-                    <span class="n">next_mask</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"action_mask"</span><span class="p">]</span>
-                    <span class="n">valid_next_actions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">next_mask</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">valid_next_actions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                        <span class="n">next_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">q_table</span><span class="p">[</span><span class="n">next_state</span><span class="p">,</span> <span class="n">valid_next_actions</span><span class="p">])</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">next_max</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">if</span> <span class="n">use_action_mask</span><span class="p">:</span>
+                <span class="c1"># Only consider valid next actions for bootstrapping</span>
+                <span class="n">next_mask</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"action_mask"</span><span class="p">]</span>
+                <span class="n">valid_next_actions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">next_mask</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">valid_next_actions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">next_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">q_table</span><span class="p">[</span><span class="n">next_state</span><span class="p">,</span> <span class="n">valid_next_actions</span><span class="p">])</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># Consider all next actions</span>
-                    <span class="n">next_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">q_table</span><span class="p">[</span><span class="n">next_state</span><span class="p">])</span>
+                    <span class="n">next_max</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Consider all next actions</span>
+                <span class="n">next_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">q_table</span><span class="p">[</span><span class="n">next_state</span><span class="p">])</span>
 
-                <span class="c1"># Update Q-value</span>
-                <span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">]</span> <span class="o">=</span> <span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">]</span> <span class="o">+</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="p">(</span>
-                    <span class="n">reward</span> <span class="o">+</span> <span class="n">discount_factor</span> <span class="o">*</span> <span class="n">next_max</span> <span class="o">-</span> <span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">]</span>
-                <span class="p">)</span>
+            <span class="c1"># Update Q-value. The update runs on every step, including the last one,</span>
+            <span class="c1"># so the final drop-off reward is learned. Only a terminal state</span>
+            <span class="c1"># (``terminated``) has no future value; a time-limit truncation still</span>
+            <span class="c1"># bootstraps from ``next_state``.</span>
+            <span class="n">td_target</span> <span class="o">=</span> <span class="n">reward</span> <span class="o">+</span> <span class="n">discount_factor</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">terminated</span><span class="p">)</span> <span class="o">*</span> <span class="n">next_max</span>
+            <span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">]</span> <span class="o">=</span> <span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">]</span> <span class="o">+</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="p">(</span>
+                <span class="n">td_target</span> <span class="o">-</span> <span class="n">q_table</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">action</span><span class="p">]</span>
+            <span class="p">)</span>
 
             <span class="n">state</span> <span class="o">=</span> <span class="n">next_state</span>
 
@@ -512,15 +570,16 @@ This mask is a binary array where 1 indicates a valid action and 0 indicates an 
 </pre></div>
 </div>
 </section>
-</section>
 <section id="running-the-experiment">
-<h1>Running the Experiment<a class="headerlink" href="#running-the-experiment" title="Link to this heading">¶</a></h1>
+<h2>Running the Experiment<a class="headerlink" href="#running-the-experiment" title="Link to this heading">¶</a></h2>
 <p>Now we’ll run experiments to compare the performance of Q-learning agents with and without action masking.
 We’ll use multiple random seeds to ensure robust statistical comparison.</p>
-<p>The experiment setup:
-- 12 independent runs with different random seeds
-- 5000 episodes per run
-- Standard Q-learning hyperparameters <code class="docutils literal notranslate"><span class="pre">(α=0.1,</span> <span class="pre">γ=0.95,</span> <span class="pre">ε=0.1)</span></code></p>
+<p>The experiment setup:</p>
+<ul class="simple">
+<li><p>12 independent runs with different random seeds</p></li>
+<li><p>5000 episodes per run</p></li>
+<li><p>Standard Q-learning hyperparameters <code class="docutils literal notranslate"><span class="pre">(α=0.1,</span> <span class="pre">γ=0.95,</span> <span class="pre">ε=0.1)</span></code></p></li>
+</ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Experiment parameters</span>
 <span class="n">n_runs</span> <span class="o">=</span> <span class="mi">12</span>
 <span class="n">episodes</span> <span class="o">=</span> <span class="mi">5000</span>
@@ -570,7 +629,7 @@ We’ll use multiple random seeds to ensure robust statistical comparison.</p>
 </div>
 </section>
 <section id="visualizing-results">
-<h1>Visualizing Results<a class="headerlink" href="#visualizing-results" title="Link to this heading">¶</a></h1>
+<h2>Visualizing Results<a class="headerlink" href="#visualizing-results" title="Link to this heading">¶</a></h2>
 <p>After running all experiments, we calculate statistics and create visualizations to compare the performance of both approaches.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Calculate statistics across runs</span>
 <span class="n">masked_mean_rewards</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"mean_reward"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">masked_results_list</span><span class="p">]</span>
@@ -637,21 +696,25 @@ We’ll use multiple random seeds to ensure robust statistical comparison.</p>
 <img alt="../../../_images/taxi_v3_action_masking_comparison.png" src="../../../_images/taxi_v3_action_masking_comparison.png" />
 </section>
 <section id="results-analysis">
-<h1>Results Analysis<a class="headerlink" href="#results-analysis" title="Link to this heading">¶</a></h1>
+<h2>Results Analysis<a class="headerlink" href="#results-analysis" title="Link to this heading">¶</a></h2>
 <p>The comparison demonstrates several important benefits of using action masking:</p>
-<p>Key Benefits of Action Masking:</p>
-<p>1. Faster Convergence: Agents with action masking typically learn faster because they don’t waste time exploring
-invalid actions.</p>
-<ol class="arabic simple" start="2">
-<li><p>Better Performance: By focusing only on valid actions, the agent can achieve higher rewards more consistently.</p></li>
-<li><p>More Stable Learning: Action masking reduces the variance in learning by eliminating the randomness associated with invalid action selection.</p></li>
-<li><p>Practical Applicability: In real-world scenarios, action masking prevents agents from taking actions that could be dangerous or impossible.</p></li>
+<ol class="arabic simple">
+<li><p><strong>Faster convergence</strong>: agents with action masking learn faster because they don’t waste time exploring
+invalid actions.</p></li>
+<li><p><strong>Better performance</strong>: by focusing only on valid actions, the agent achieves higher rewards more consistently.</p></li>
+<li><p><strong>More stable learning</strong>: action masking reduces the variance in learning by eliminating the randomness
+associated with invalid action selection.</p></li>
+<li><p><strong>Practical applicability</strong>: in real-world scenarios, action masking prevents agents from taking actions that
+could be dangerous or impossible.</p></li>
 </ol>
-<p>Reminder of Key Implementation Details</p>
+<p>Reminder of the key implementation details:</p>
 <ul class="simple">
-<li><p>Action Selection: We filter available actions using <code class="docutils literal notranslate"><span class="pre">np.nonzero(action_mask</span> <span class="pre">==</span> <span class="pre">1)[0]</span></code> to get only valid actions</p></li>
-<li><p>Q-Value Updates: When computing the maximum future Q-value, we only consider valid  actions in the next state</p></li>
-<li><p>Exploration: Random action selection is constrained to the set of valid actions</p></li>
+<li><p><strong>Action selection</strong>: we filter available actions using <code class="docutils literal notranslate"><span class="pre">np.nonzero(action_mask</span> <span class="pre">==</span> <span class="pre">1)[0]</span></code> to get only valid actions.</p></li>
+<li><p><strong>Q-value updates</strong>: when computing the maximum future Q-value, we only consider valid actions in the next state.
+The update also runs on the final step of an episode; only <code class="docutils literal notranslate"><span class="pre">terminated</span></code> removes the bootstrapped future value,
+while a time-limit <code class="docutils literal notranslate"><span class="pre">truncated</span></code> still bootstraps.</p></li>
+<li><p><strong>Exploration</strong>: random action selection uses <code class="docutils literal notranslate"><span class="pre">env.action_space.sample(mask=action_mask)</span></code>, which only samples
+valid actions.</p></li>
 </ul>
 <p>This approach ensures that the agent never selects invalid actions while still maintaining the exploration-exploitation balance necessary for effective learning.</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-tutorials-training-agents-action-masking-taxi-py">
@@ -662,6 +725,7 @@ invalid actions.</p>
 <p><a class="reference download internal" download="" href="../../../_downloads/f568409c70f62ce68a7552285b9724db/action_masking_taxi.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">action_masking_taxi.ipynb</span></code></a></p>
 </div>
 </div>
+</section>
 </section>
 
           </article>
@@ -699,6 +763,7 @@ invalid actions.</p>
               <div class="copyright">
                 Copyright &#169; 2026 Farama Foundation
               </div>
+              <script defer src="../../../_static/farama/copyright-year.js"></script>
               <!--
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -721,10 +786,11 @@ invalid actions.</p>
           
         </footer>
       </div>
-      <aside class="toc-drawer">
+      <aside id="page-contents" aria-label="On this page" class="toc-drawer">
         
         
         <div class="toc-sticky toc-scroll">
+          <button class="drawer-close" aria-label="Close table of contents">&times;</button>
           <div class="toc-title-container">
             <span class="toc-title">
               On this page
@@ -736,11 +802,11 @@ invalid actions.</p>
 <li><a class="reference internal" href="#">Action Masking in the Taxi Environment</a><ul>
 <li><a class="reference internal" href="#understanding-the-taxi-environment">Understanding the Taxi Environment</a></li>
 <li><a class="reference internal" href="#how-action-masking-works">How Action Masking Works</a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#running-the-experiment">Running the Experiment</a></li>
 <li><a class="reference internal" href="#visualizing-results">Visualizing Results</a></li>
 <li><a class="reference internal" href="#results-analysis">Results Analysis</a></li>
+</ul>
+</li>
 </ul>
 
             </div>
@@ -752,283 +818,67 @@ invalid actions.</p>
     </div>
   </div>
 </div>
-    <script>
-      const toggleMenu = () => {
-        const menuBtn = document.querySelector(".farama-header-menu__btn");
-        const menuContainer = document.querySelector(".farama-header-menu-container");
-        if (document.querySelector(".farama-header-menu").classList.contains("active")) {
-          menuBtn.setAttribute("aria-expanded", "false");
-          menuContainer.setAttribute("aria-hidden", "true");
-        } else {
-          menuBtn.setAttribute("aria-expanded", "true");
-          menuContainer.setAttribute("aria-hidden", "false");
-        }
-        document.querySelector(".farama-header-menu").classList.toggle("active");
-      }
-
-      document.querySelector(".farama-header-menu__btn").addEventListener("click", toggleMenu);
-      document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
-    </script>
-
+      <script src="../../../_static/documentation_options.js?v=74824699"></script>
+      
     
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6H9C8TWXZ8"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      
+    
+      
+      <template id="search-highlighter"><script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script></template>
       <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-6H9C8TWXZ8');
-        }
         (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
+          const script = document.getElementById("search-highlighter").content.querySelector("script");
+          const disable = () => { window.SPHINX_HIGHLIGHT_ENABLED = false; };
+          try {
+            localStorage.getItem("sphinx_highlight_terms");
+          } catch {
+            disable();
+            return;
+          }
+          script.onerror = disable;
+          script.async = false;
+          document.head.append(script);
+        })();
       </script>
-
-    <script src="../../../_static/documentation_options.js?v=74824699"></script>
-    <script src="../../../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../../../_static/scripts/celshast.js?v=a788a8c6"></script>
+      
     
-    <script>
-
-      const createProjectsList = (projects, displayImages) => {
-        const ulElem = Object.assign(document.createElement('ul'),
-          {
-            className:'farama-header-menu-list',
-          }
-        )
-        for (let project of projects) {
-          const liElem = document.createElement("li");
-          const aElem = Object.assign(document.createElement("a"),
-            {
-              href: project.link
-            }
-          );
-          liElem.appendChild(aElem);
-          if (displayImages) {
-            const imgElem = Object.assign(document.createElement("img"),
-              {
-                src: project.image ? imagesBasepath + project.image : imagesBasepath + "/farama_black.svg",
-                alt: `${project.name} logo`,
-                className: "farama-black-logo-invert"
-              }
-            );
-            aElem.appendChild(imgElem);
-          }
-          aElem.appendChild(document.createTextNode(project.name));
-          ulElem.appendChild(liElem);
-        }
-        return ulElem;
-      }
-
-      // Create menu with Farama projects by using the API at farama.org/api/projects.json
-      const createCORSRequest = (method, url) => {
-        let xhr = new XMLHttpRequest();
-        xhr.responseType = 'json';
-
-        if ("withCredentials" in xhr) {
-          xhr.open(method, url, true);
-        } else if (typeof XDomainRequest != "undefined") {
-          // IE8 & IE9
-          xhr = new XDomainRequest();
-          xhr.open(method, url);
-        } else {
-          // CORS not supported.
-          xhr = null;
-        }
-        return xhr;
-      };
-
-      const url = 'https://farama.org/api/projects.json';
-      const imagesBasepath = "https://farama.org/assets/images"
-      const method = 'GET';
-      let xhr = createCORSRequest(method, url);
-
-      xhr.onload = () => {
-        const jsonResponse = xhr.response;
-        const sections = {
-          "Core Projects": [],
-          "Foundation": [
-            {
-              name: "About",
-              link: "https://farama.org/about"
-            },
-            {
-              name: "Standards",
-              link: "https://farama.org/project_standards",
-            },
-            {
-              name: "Donate",
-              link: "https://farama.org/donations"
-            }
-          ],
-          "Mature Projects": {
-            "Documentation": [],
-          },
-          "Incubating Projects": {
-            "Documentation": [],
-            "Repositories": [],
-          }
-        }
-
-        // Categorize projects
-        Object.keys(jsonResponse).forEach(key => {
-          projectJson = jsonResponse[key];
-          if (projectJson.website !== null) {
-            projectJson.link = projectJson.website;
-          } else {
-            projectJson.link = projectJson.github;
-          }
-          if (projectJson.type === "core") {
-            sections["Core Projects"].push(projectJson)
-          } else if (projectJson.type == "mature") {
-            if (projectJson.website !== null) {
-              sections["Mature Projects"]["Documentation"].push(projectJson)
-            }
-          } else {
-            if (projectJson.website !== null) {
-              sections["Incubating Projects"]["Documentation"].push(projectJson)
-            } else {
-              sections["Incubating Projects"]["Repositories"].push(projectJson)
-            }
-          }
-        })
-
-        const menuContainer = document.querySelector(".farama-header-menu__body");
-
-        const stackedColumnElem = Object.assign(
-          document.createElement('div'), {
-            style: 'display: flex; flex-direction: column;'
-          }
-        );
-        const stackedKeys = new Set(["Core Projects", "Foundation"]);
-
-        Object.keys(sections).forEach((key, i) => {
-          const sectionElem = Object.assign(
-            document.createElement('div'), {
-              className:'farama-header-menu__section',
-            }
-          )
-          sectionElem.appendChild(Object.assign(document.createElement('span'),
-            {
-              className:'farama-header-menu__section-title' ,
-              innerText: key
-            }
-          ))
-          // is not a list
-          if (sections[key].constructor !== Array) {
-            const subSections = sections[key];
-            const subSectionContainerElem = Object.assign(
-                document.createElement('div'), {
-                  className:'farama-header-menu__subsections-container',
-                  style: 'display: flex'
-                }
-            )
-            Object.keys(subSections).forEach((subKey, i) => {
-              const subSectionElem = Object.assign(
-                document.createElement('div'), {
-                  className:'farama-header-menu__subsection',
-                }
-              )
-              subSectionElem.appendChild(Object.assign(document.createElement('span'),
-                {
-                  className:'farama-header-menu__subsection-title' ,
-                  innerText: subKey
-                }
-              ))
-              const ulElem = createProjectsList(subSections[subKey], key !== 'Foundation');
-              subSectionElem.appendChild(ulElem);
-              subSectionContainerElem.appendChild(subSectionElem);
-            })
-            sectionElem.appendChild(subSectionContainerElem);
-          } else {
-            const projects = sections[key];
-            const ulElem = createProjectsList(projects, true);
-            sectionElem.appendChild(ulElem);
-          }
-          if (stackedKeys.has(key)) {
-            if (!stackedColumnElem.parentNode) {
-              menuContainer.appendChild(stackedColumnElem);
-            }
-            stackedColumnElem.appendChild(sectionElem);
-          } else {
-            menuContainer.appendChild(sectionElem);
-          }
-        });
-      }
-
-      xhr.onerror = function() {
-        console.error("Unable to load projects");
-      };
-
-      xhr.send();
-    </script>
+      <script src="../../../_static/scripts/celshast.js?v=1225288b"></script>
+      
+    
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      
+    
+      <script src="../../../_static/copybutton.js?v=ccdb6887"></script>
+      
+    
+    <script defer src="https://farama.org/assets/docs/shared.js"></script>
 
     
     <script>
       const versioningConfig = {
-        githubUser: 'Farama-Foundation',
-        githubRepo: 'Gymnasium',
+        githubUser: "Farama-Foundation",
+        githubRepo: "Gymnasium",
       };
-      fetch('/main/_static/versioning/versioning_menu.html').then(response => {
-        if (response.status === 200) {
-            response.text().then(text => {
-                const container = document.createElement("div");
-                container.innerHTML = text;
-                document.querySelector("body").appendChild(container);
-                // innerHtml doenst evaluate scripts, we need to add them dynamically
-                Array.from(container.querySelectorAll("script")).forEach(oldScript => {
-                    const newScript = document.createElement("script");
-                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-                    oldScript.parentNode.replaceChild(newScript, oldScript);
-                });
-            });
-        } else {
-            console.warn("Unable to load versioning menu", response);
-        }
-      });
+      fetch("/main/_static/versioning/versioning_menu.html")
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.text();
+        })
+        .then(html => {
+          const template = document.createElement("template");
+          template.innerHTML = html;
+          if (!template.content.querySelector(".versions_menu")) return;
+          // Scripts in template content are inert. Activate the shared menu scripts.
+          for (const script of template.content.querySelectorAll("script")) {
+            const active = document.createElement("script");
+            active.textContent = script.textContent;
+            script.replaceWith(active);
+          }
+          const toolbar = document.querySelector(".content-icon-container");
+          (toolbar || document.body).prepend(template.content);
+        })
+        .catch(error => console.warn("Unable to load versioning menu", error));
     </script>
 
     </body>

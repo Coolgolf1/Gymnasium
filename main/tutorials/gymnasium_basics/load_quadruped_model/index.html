@@ -1,25 +1,102 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../../../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-6H9C8TWXZ8";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="A standard API for reinforcement learning and a diverse set of reference environments (formerly Gym)">
-    <meta property="og:title" content="Gymnasium Documentation" />
+    <meta property="og:title" content="Load custom quadruped robot environments" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="A standard API for reinforcement learning and a diverse set of reference environments (formerly Gym)" />
-    <meta property="og:url" content="https://gymnasium.farama.org/tutorials/gymnasium_basics/load_quadruped_model.html" /><meta property="og:image" content="https://gymnasium.farama.org/_static/img/gymnasium-github.png" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex/" /><link rel="search" title="Search" href="../../../search/" /><link rel="next" title="Training Agents" href="../../training_agents/" /><link rel="prev" title="Implementing Custom Wrappers" href="../implementing_custom_wrappers/" />
-        <link rel="canonical" href="https://gymnasium.farama.org/tutorials/gymnasium_basics/load_quadruped_model.html" />
+    <meta property="og:url" content="https://gymnasium.farama.org/tutorials/gymnasium_basics/load_quadruped_model/" /><meta property="og:image" content="https://gymnasium.farama.org/_static/img/gymnasium-github.png" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link rel="shortcut icon" href="../../../_static/favicon.png"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.1 -->
+<link rel="alternate" type="text/markdown" href="../load_quadruped_model.md" /><link rel="index" title="Index" href="../../../genindex/" /><link rel="search" title="Search" href="../../../search/" /><link rel="next" title="Training Agents" href="../../training_agents/" /><link rel="prev" title="Implementing Custom Wrappers" href="../implementing_custom_wrappers/" />
+        <link rel="canonical" href="https://gymnasium.farama.org/tutorials/gymnasium_basics/load_quadruped_model/" />
+
+    <link rel="shortcut icon" href="../../../_static/favicon.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.5 -->
         <title>Load custom quadruped robot environments - Gymnasium Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast.css?v=9fbfb63d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast.css?v=b3f69a25" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=61a4c737" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast-extensions.css?v=42bfddca" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast-extensions.css?v=e06adabd" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/copybutton.css?v=a6a596f6" />
     
     
 
@@ -45,12 +122,21 @@
     }
   }
 </style></head>
-  <body>
+  <body data-theme="auto">
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.body.dataset.theme = theme;
+      } catch {
+        // Storage may be blocked. The system preference still works.
+      }
+    </script>
+    <a class="skip-link" href="#celshast-main">Skip to content</a>
     <header class="farama-header" aria-label="Farama header">
       <div class="farama-header__container">
         <div class="farama-header__left--mobile">
           <label class="nav-overlay-icon" for="__navigation">
-            <div class="visually-hidden">Toggle site navigation sidebar</div>
+            <span class="visually-hidden">Toggle site navigation</span>
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <defs></defs>
               <line x1="0.5" y1="4" x2="23.5" y2="4"></line>
@@ -61,27 +147,28 @@
         </div>
         <div class="farama-header__left farama-header__center--mobile">
           <a href="../../../">
-              <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt="Light Logo"/>
-              <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt="Dark Logo"/>
+              <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt=""/>
+              <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt=""/>
             <span class="farama-header__title">Gymnasium Documentation</span>
           </a>
         </div>
         <div class="farama-header__right">
+          <noscript><a href="https://farama.org">Farama</a></noscript>
           <div class="farama-header-menu">
-            <button class="farama-header-menu__btn" aria-label="Open Farama Menu" aria-expanded="false" aria-haspopup="true" aria-controls="farama-menu">
-              <img class="farama-black-logo-invert" src="../../../_static/img/farama-logo-header.svg">
-              <svg viewBox="0 0 24 24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <button class="farama-header-menu__btn" aria-label="Open Farama menu" aria-expanded="false" aria-haspopup="dialog" aria-controls="farama-menu">
+              <img class="farama-black-logo-invert" src="../../../_static/img/farama-logo-header.svg" alt="">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <polyline style="stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-width: 2px;" points="1 7 12 18 23 7"></polyline>
               </svg>
             </button>
-            <div class="farama-header-menu-container farama-hidden" aria-hidden="true" id="farama-menu">
+            <dialog class="farama-header-menu-container" aria-label="Farama Foundation" id="farama-menu">
               <div class="farama-header-menu__header">
                 <a href="https://farama.org">
-                  <img class="farama-header-menu__logo farama-white-logo-invert" src="../../../_static/img/farama_solid_white.svg" alt="Farama Foundation logo">
+                  <img class="farama-header-menu__logo farama-white-logo-invert" src="../../../_static/img/farama_solid_white.svg" alt="">
                   <span>Farama Foundation</span>
                 </a>
                 <div class="farama-header-menu-header__right">
-                  <button id="farama-close-menu">
+                  <button id="farama-close-menu" aria-label="Close Farama menu" autofocus>
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"
                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-close">
                       <line x1="3" y1="21" x2="21" y2="3"></line>
@@ -91,18 +178,14 @@
                 </div>
               </div>
               <div class="farama-header-menu__body">
-                <!-- Response from farama.org/api/projects.json -->
+                <a href="https://farama.org">Browse Farama projects</a>
               </div>
-            </div>
+            </dialog>
           </div>
         </div>
       </div>
     </header>
 
-    
-    <script>
-      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
-    </script>
     
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
@@ -176,37 +259,13 @@
 </label>
 
 <div class="page">
-  <!--<header class="mobile-header">
-    <div class="header-left">
-      <label class="nav-overlay-icon" for="__navigation">
-        <div class="visually-hidden">Toggle site navigation sidebar</div>
-        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
-      </label>
-    </div>
-    <div class="header-center">
-      <a href="../../../"><div class="brand">Gymnasium Documentation</div></a>
-    </div>
-    <div class="header-right">
-      <div class="theme-toggle-container theme-toggle-header">
-        <button class="theme-toggle">
-          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
-          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
-          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
-          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
-        </button>
-      </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
-        <div class="visually-hidden">Toggle table of contents sidebar</div>
-        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
-      </label>
-    </div>
-  </header>-->
-  <aside class="sidebar-drawer">
+  <aside class="sidebar-drawer" id="site-navigation" aria-label="Site navigation">
     <div class="sidebar-container">
       
-      <div class="sidebar-sticky"><a class="farama-sidebar__title" href="../../../">
-      <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt="Light Logo"/>
-      <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt="Dark Logo"/>
+      <div class="sidebar-sticky">
+        <button class="drawer-close" aria-label="Close navigation">&times;</button><a class="farama-sidebar__title" href="../../../">
+      <img class="farama-header__logo only-light" src="../../../_static/img/gymnasium_black.svg" alt=""/>
+      <img class="farama-header__logo only-dark" src="../../../_static/img/gymnasium_white.svg" alt=""/>
     <span class="farama-header__title">Gymnasium Documentation</span>
   </a><form class="sidebar-search-container" method="get" action="../../../search/" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -227,13 +286,13 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/env/">Env</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/registry/">Make and register</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/spaces/">Spaces</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Spaces</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/spaces/">Spaces</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="visually-hidden">Toggle navigation of Spaces</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/spaces/fundamental/">Fundamental Spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/spaces/composite/">Composite Spaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/spaces/utils/">Spaces Utils</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/wrappers/">Wrappers</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of Wrappers</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/wrappers/">Wrappers</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="visually-hidden">Toggle navigation of Wrappers</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/table/">List of Wrappers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/misc_wrappers/">Misc Wrappers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/action_wrappers/">Action Wrappers</a></li>
@@ -241,19 +300,21 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/wrappers/reward_wrappers/">Reward Wrappers</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/vector/">Vectorize</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of Vectorize</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/vector/">Vectorize</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="visually-hidden">Toggle navigation of Vectorize</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/wrappers/">Wrappers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/vector/autoreset/">Autoreset Mode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/async_vector_env/">AsyncVectorEnv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/sync_vector_env/">SyncVectorEnv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/vector/utils/">Utility functions</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/utils/">Utility functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/typing/">Typing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api/functional/">Functional Env</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Environments</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/classic_control/">Classic Control</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of Classic Control</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/classic_control/">Classic Control</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="visually-hidden">Toggle navigation of Classic Control</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/acrobot/">Acrobot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/cart_pole/">Cart Pole</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/mountain_car_continuous/">Mountain Car Continuous</a></li>
@@ -261,20 +322,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/classic_control/pendulum/">Pendulum</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/box2d/">Box2D</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of Box2D</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/box2d/">Box2D</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="visually-hidden">Toggle navigation of Box2D</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/box2d/bipedal_walker/">Bipedal Walker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/box2d/car_racing/">Car Racing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/box2d/lunar_lander/">Lunar Lander</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/toy_text/">Toy Text</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of Toy Text</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/toy_text/">Toy Text</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="visually-hidden">Toggle navigation of Toy Text</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/blackjack/">Blackjack</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/taxi/">Taxi</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/cliff_walking/">Cliff Walking</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/toy_text/frozen_lake/">Frozen Lake</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/mujoco/">MuJoCo</a><input class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><div class="visually-hidden">Toggle navigation of MuJoCo</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../environments/mujoco/">MuJoCo</a><input class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="visually-hidden">Toggle navigation of MuJoCo</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/ant/">Ant</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/half_cheetah/">Half Cheetah</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/hopper/">Hopper</a></li>
@@ -288,23 +349,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../environments/mujoco/walker2d/">Walker2D</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../../environments/atari/">Atari</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../environments/atari/">Atari (moved to the Arcade Learning Environment)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../environments/third_party_environments/">External Environments</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
 <ul class="current">
-<li class="toctree-l1 current has-children"><a class="reference internal" href="../">Gymnasium Basics</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><div class="visually-hidden">Toggle navigation of Gymnasium Basics</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">Gymnasium Basics</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="visually-hidden">Toggle navigation of Gymnasium Basics</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../environment_creation/">Make your own custom environment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../handling_time_limits/">Handling Time Limits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../implementing_custom_wrappers/">Implementing Custom Wrappers</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Load custom quadruped robot environments</a></li>
+<li class="toctree-l2 current current-page"><a aria-current="page" class="current reference internal" href="#">Load custom quadruped robot environments</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../training_agents/">Training Agents</a><input class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><div class="visually-hidden">Toggle navigation of Training Agents</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../training_agents/">Training Agents</a><input class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="visually-hidden">Toggle navigation of Training Agents</span><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../training_agents/action_masking_taxi/">Action Masking in the Taxi Environment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../training_agents/action_masking_taxi/#running-the-experiment">Running the Experiment</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../training_agents/action_masking_taxi/#visualizing-results">Visualizing Results</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../training_agents/action_masking_taxi/#results-analysis">Results Analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../training_agents/blackjack_q_learning/">Solving Blackjack with Tabular Q-Learning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../training_agents/frozenlake_q_learning/">Solving Frozenlake with Tabular Q-Learning</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../training_agents/mujoco_reinforce/">Training using REINFORCE for Mujoco</a></li>
@@ -315,11 +373,12 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/Gymnasium">Github</a></li>
-<li class="toctree-l1"><a class="reference external" href="https://arxiv.org/abs/2407.17032">Paper</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/d7ff1795e8527f6443371c3933bdb52b-Abstract-Datasets_and_Benchmarks_Track.html">Paper</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../gymnasium_release_notes/">Gymnasium Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../gym_release_notes/">Gym Release Notes</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/Gymnasium">GitHub</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/Gymnasium/blob/main/docs/README.md">Contribute to the Docs</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://discord.gg/PfR7a79FpQ">Farama Discord</a></li>
 </ul>
 
 </div>
@@ -356,7 +415,7 @@
   </a>
 </div><div class="theme-toggle-container theme-toggle-content">
               <button class="theme-toggle" title="Toggle color theme">
-                <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+                <span class="visually-hidden">Toggle color theme</span>
                 <svg class="theme-icon-when-auto">
                   <use href="#svg-sun-half"></use>
                 </svg>
@@ -369,13 +428,13 @@
               </button>
             </div>
             <label class="toc-overlay-icon toc-content-icon" for="__toc">
-              <div class="visually-hidden">Toggle table of contents sidebar</div>
+              <span class="visually-hidden">Toggle table of contents</span>
               <i class="icon"><svg>
                   <use href="#svg-toc"></use>
                 </svg></i>
             </label>
           </div>
-          <article role="main">
+          <article role="main" id="celshast-main" tabindex="-1">
             
             <div class="sphx-glr-example-title admonition note">
 <p class="admonition-title">Note</p>
@@ -383,45 +442,39 @@
 </div>
 <section id="load-custom-quadruped-robot-environments">
 <span id="sphx-glr-tutorials-gymnasium-basics-load-quadruped-model-py"></span><h1>Load custom quadruped robot environments<a class="headerlink" href="#load-custom-quadruped-robot-environments" title="Link to this heading">¶</a></h1>
-<p>In this tutorial create a mujoco quadruped walking environment using a model file (ending in <cite>.xml</cite>) without having to create a new class.</p>
+<p>In this tutorial we create a MuJoCo quadruped walking environment using a model file (ending in <code class="docutils literal notranslate"><span class="pre">.xml</span></code>) without having to create a new class.</p>
 <p>Steps:</p>
 <ol class="arabic simple" start="0">
-<li><dl class="simple">
-<dt>Get your <strong>MJCF</strong> (or <strong>URDF</strong>) model file of your robot.</dt><dd><ul class="simple">
-<li><p>Create your own model (see the MuJoCo Guide) or,</p></li>
-<li><p>Find a ready-made model (in this tutorial, we will use a model from the MuJoCo Menagerie collection).</p></li>
+<li><p>Get your <strong>MJCF</strong> (or <strong>URDF</strong>) model file of your robot.</p>
+<ul class="simple">
+<li><p>Create your own model (see the <a class="reference external" href="https://mujoco.readthedocs.io/en/stable/modeling.html">MuJoCo Guide</a>) or,</p></li>
+<li><p>Find a ready-made model (in this tutorial, we will use a model from the <a class="reference external" href="https://github.com/google-deepmind/mujoco_menagerie">MuJoCo Menagerie</a> collection).</p></li>
 </ul>
-</dd>
-</dl>
 </li>
-<li><p>Load the model with the <cite>xml_file</cite> argument.</p></li>
-<li><dl class="simple">
-<dt>Tweak the environment parameters to get the desired behavior.</dt><dd><ol class="arabic simple">
+<li><p>Load the model with the <code class="docutils literal notranslate"><span class="pre">xml_file</span></code> argument.</p></li>
+<li><p>Tweak the environment parameters to get the desired behavior.</p>
+<ol class="arabic simple">
 <li><p>Tweak the environment simulation parameters.</p></li>
 <li><p>Tweak the environment termination parameters.</p></li>
 <li><p>Tweak the environment reward parameters.</p></li>
 <li><p>Tweak the environment observation parameters.</p></li>
+<li><p>Set the starting pose.</p></li>
 </ol>
-</dd>
-</dl>
 </li>
 <li><p>Train an agent to move your robot.</p></li>
 </ol>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># The reader is expected to be familiar with the `Gymnasium` API &amp; library, the basics of robotics,</span>
-<span class="c1"># and the included `Gymnasium/MuJoCo` environments with the robot model they use.</span>
-<span class="c1"># Familiarity with the **MJCF** file model format and the `MuJoCo` simulator is not required but is recommended.</span>
-</pre></div>
-</div>
+<p>The reader is expected to be familiar with the <code class="docutils literal notranslate"><span class="pre">Gymnasium</span></code> API &amp; library, the basics of robotics,
+and the included <a class="reference internal" href="../../../environments/mujoco/"><span class="doc">Gymnasium/MuJoCo</span></a> environments with the robot model they use.
+Familiarity with the <strong>MJCF</strong> file model format and the <code class="docutils literal notranslate"><span class="pre">MuJoCo</span></code> simulator is not required but is recommended.</p>
 <section id="setup">
 <h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">¶</a></h2>
-<p>We will need <cite>gymnasium&gt;=1.0.0</cite>.</p>
+<p>We will need <code class="docutils literal notranslate"><span class="pre">gymnasium&gt;=1.0.0</span></code> with the MuJoCo extra:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pip install "gymnasium[mujoco]&gt;=1.0.0"</span>
+</pre></div>
+</div>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span>
-
-<span class="c1"># Make sure Gymnasium is properly installed</span>
-<span class="c1"># You can run this in your terminal:</span>
-<span class="c1"># pip install "gymnasium&gt;=1.0.0"</span>
 </pre></div>
 </div>
 </section>
@@ -429,27 +482,26 @@
 <h2>Step 0.1 - Download a Robot Model<a class="headerlink" href="#step-0-1-download-a-robot-model" title="Link to this heading">¶</a></h2>
 <p>In this tutorial we will load the Unitree Go1 robot from the excellent MuJoCo Menagerie robot model collection.
 Go1 is a quadruped robot, controlling it to move is a significant learning problem,
-much harder than the <cite>Gymnasium/MuJoCo/Ant</cite> environment.</p>
-<p>Note: The original tutorial includes an image of the Unitree Go1 robot in a flat terrain scene.
-You can view this image at: <a class="reference external" href="https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/refs/heads/main/unitree_go1/go1.png">https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/refs/heads/main/unitree_go1/go1.png</a></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># You can download the whole MuJoCo Menagerie collection (which includes `Go1`):</span>
-<span class="c1"># git clone https://github.com/google-deepmind/mujoco_menagerie.git</span>
-
-<span class="c1"># You can use any other quadruped robot with this tutorial, just adjust the environment parameter values for your robot.</span>
+much harder than the <code class="docutils literal notranslate"><span class="pre">Gymnasium/MuJoCo/Ant</span></code> environment.</p>
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go1/go1.png"><img alt="The Unitree Go1 robot in a flat terrain scene" src="https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go1/go1.png" width="400" />
+</a>
+<p>You can download the whole MuJoCo Menagerie collection (which includes <code class="docutils literal notranslate"><span class="pre">Go1</span></code>) into the directory you run this
+tutorial from:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">git clone https://github.com/google-deepmind/mujoco_menagerie.git</span>
 </pre></div>
 </div>
+<p>You can use any other quadruped robot with this tutorial, just adjust the environment parameter values for your robot.</p>
 </section>
 <section id="step-1-load-the-model">
 <h2>Step 1 - Load the model<a class="headerlink" href="#step-1-load-the-model" title="Link to this heading">¶</a></h2>
-<p>To load the model, all we have to do is use the <cite>xml_file</cite> argument with the <cite>Ant-v5</cite> framework.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Basic loading (uncomment to use)</span>
-<span class="c1"># env = gym.make('Ant-v5', xml_file='./mujoco_menagerie/unitree_go1/scene.xml')</span>
-
-<span class="c1"># Although this is enough to load the model, we will need to tweak some environment parameters</span>
-<span class="c1"># to get the desired behavior for our environment, so we will also explicitly set the simulation,</span>
-<span class="c1"># termination, reward and observation arguments, which we will tweak in the next step.</span>
-
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+<p>To load the model, all we have to do is use the <code class="docutils literal notranslate"><span class="pre">xml_file</span></code> argument with the <code class="docutils literal notranslate"><span class="pre">Ant-v5</span></code> framework:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"Ant-v5"</span><span class="p">,</span> <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Although this is enough to load the model, we will need to tweak some environment parameters
+to get the desired behavior for our environment, so we will also explicitly set the simulation,
+termination, reward and observation arguments, which we will tweak in the next step.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
     <span class="s2">"Ant-v5"</span><span class="p">,</span>
     <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">,</span>
     <span class="n">forward_reward_weight</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
@@ -459,7 +511,7 @@ You can view this image at: <a class="reference external" href="https://raw.gith
     <span class="n">main_body</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">healthy_z_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span>
     <span class="n">include_cfrc_ext_in_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
     <span class="n">frame_skip</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
@@ -475,26 +527,22 @@ the arguments for more detailed information.</p>
 </section>
 <section id="step-2-1-tweaking-the-environment-simulation-parameters">
 <h2>Step 2.1 - Tweaking the Environment Simulation Parameters<a class="headerlink" href="#step-2-1-tweaking-the-environment-simulation-parameters" title="Link to this heading">¶</a></h2>
-<p>The arguments of interest are <cite>frame_skip</cite>, <cite>reset_noise_scale</cite> and <cite>max_episode_steps</cite>.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># We want to tweak the `frame_skip` parameter to get `dt` to an acceptable value</span>
-<span class="c1"># (typical values are `dt` ∈ [0.01, 0.1] seconds),</span>
-
-<span class="c1"># Reminder: dt = frame_skip × model.opt.timestep, where `model.opt.timestep` is the integrator</span>
-<span class="c1"># time step selected in the MJCF model file.</span>
-
-<span class="c1"># The `Go1` model we are using has an integrator timestep of `0.002`, so by selecting</span>
-<span class="c1"># `frame_skip=25` we can set the value of `dt` to `0.05s`.</span>
-
-<span class="c1"># To avoid overfitting the policy, `reset_noise_scale` should be set to a value appropriate</span>
-<span class="c1"># to the size of the robot, we want the value to be as large as possible without the initial</span>
-<span class="c1"># distribution of states being invalid (`Terminal` regardless of control actions),</span>
-<span class="c1"># for `Go1` we choose a value of `0.1`.</span>
-
-<span class="c1"># And `max_episode_steps` determines the number of steps per episode before `truncation`,</span>
-<span class="c1"># here we set it to 1000 to be consistent with the based `Gymnasium/MuJoCo` environments,</span>
-<span class="c1"># but if you need something higher you can set it so.</span>
-
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+<p>The arguments of interest are <code class="docutils literal notranslate"><span class="pre">frame_skip</span></code>, <code class="docutils literal notranslate"><span class="pre">reset_noise_scale</span></code> and <code class="docutils literal notranslate"><span class="pre">max_episode_steps</span></code>.</p>
+<p>We want to tweak the <code class="docutils literal notranslate"><span class="pre">frame_skip</span></code> parameter to get <code class="docutils literal notranslate"><span class="pre">dt</span></code> to an acceptable value
+(typical values are <code class="docutils literal notranslate"><span class="pre">dt</span></code> ∈ [0.01, 0.1] seconds).
+Reminder: <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">=</span> <span class="pre">frame_skip</span> <span class="pre">×</span> <span class="pre">model.opt.timestep</span></code>, where <code class="docutils literal notranslate"><span class="pre">model.opt.timestep</span></code> is the integrator
+time step selected in the MJCF model file.
+The <code class="docutils literal notranslate"><span class="pre">Go1</span></code> model we are using has an integrator timestep of <code class="docutils literal notranslate"><span class="pre">0.002</span></code>, so by selecting
+<code class="docutils literal notranslate"><span class="pre">frame_skip=25</span></code> we can set the value of <code class="docutils literal notranslate"><span class="pre">dt</span></code> to <code class="docutils literal notranslate"><span class="pre">0.05s</span></code>.</p>
+<p>To avoid overfitting the policy, <code class="docutils literal notranslate"><span class="pre">reset_noise_scale</span></code> should be set to a value appropriate
+to the size of the robot. We want the value to be as large as possible without the initial
+distribution of states being invalid (<code class="docutils literal notranslate"><span class="pre">Terminal</span></code> regardless of control actions);
+for <code class="docutils literal notranslate"><span class="pre">Go1</span></code> we choose a value of <code class="docutils literal notranslate"><span class="pre">0.05</span></code>, as with the default of <code class="docutils literal notranslate"><span class="pre">0.1</span></code> some episodes would start with the
+robot below the minimum height that we set in the next step.</p>
+<p>And <code class="docutils literal notranslate"><span class="pre">max_episode_steps</span></code> determines the number of steps per episode before <code class="docutils literal notranslate"><span class="pre">truncation</span></code>.
+Here we set it to 1000 to be consistent with the base <code class="docutils literal notranslate"><span class="pre">Gymnasium/MuJoCo</span></code> environments,
+but if you need something higher you can set it so.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
     <span class="s2">"Ant-v5"</span><span class="p">,</span>
     <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">,</span>
     <span class="n">forward_reward_weight</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
@@ -504,8 +552,8 @@ the arguments for more detailed information.</p>
     <span class="n">main_body</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">healthy_z_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span>
     <span class="n">include_cfrc_ext_in_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>  <span class="c1"># set to avoid policy overfitting</span>
+    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>  <span class="c1"># set to avoid policy overfitting</span>
     <span class="n">frame_skip</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>  <span class="c1"># set dt=0.05</span>
     <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>  <span class="c1"># kept at 1000</span>
 <span class="p">)</span>
@@ -514,19 +562,19 @@ the arguments for more detailed information.</p>
 </section>
 <section id="step-2-2-tweaking-the-environment-termination-parameters">
 <h2>Step 2.2 - Tweaking the Environment Termination Parameters<a class="headerlink" href="#step-2-2-tweaking-the-environment-termination-parameters" title="Link to this heading">¶</a></h2>
-<p>Termination is important for robot environments to avoid sampling “useless” time steps.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># The arguments of interest are `terminate_when_unhealthy` and `healthy_z_range`.</span>
-
-<span class="c1"># We want to set `healthy_z_range` to terminate the environment when the robot falls over,</span>
-<span class="c1"># or jumps really high, here we have to choose a value that is logical for the height of the robot,</span>
-<span class="c1"># for `Go1` we choose `(0.195, 0.75)`.</span>
-<span class="c1"># Note: `healthy_z_range` checks the absolute value of the height of the robot,</span>
-<span class="c1"># so if your scene contains different levels of elevation it should be set to `(-np.inf, np.inf)`</span>
-
-<span class="c1"># We could also set `terminate_when_unhealthy=False` to disable termination altogether,</span>
-<span class="c1"># which is not desirable in the case of `Go1`.</span>
-
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+<p>Termination is important for robot environments to avoid sampling “useless” time steps.
+The arguments of interest are <code class="docutils literal notranslate"><span class="pre">terminate_when_unhealthy</span></code> and <code class="docutils literal notranslate"><span class="pre">healthy_z_range</span></code>.</p>
+<p>We want to set <code class="docutils literal notranslate"><span class="pre">healthy_z_range</span></code> to terminate the environment when the robot falls over,
+or jumps really high. Here we have to choose a value that is logical for the height of the robot;
+for <code class="docutils literal notranslate"><span class="pre">Go1</span></code> we choose <code class="docutils literal notranslate"><span class="pre">(0.195,</span> <span class="pre">0.75)</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">healthy_z_range</span></code> checks the z-coordinate of the robot in the world frame, not its height above the terrain,
+so if your scene contains different levels of elevation it should be set to <code class="docutils literal notranslate"><span class="pre">(-np.inf,</span> <span class="pre">np.inf)</span></code>.</p>
+</div>
+<p>We could also set <code class="docutils literal notranslate"><span class="pre">terminate_when_unhealthy=False</span></code> to disable termination altogether,
+which is not desirable in the case of <code class="docutils literal notranslate"><span class="pre">Go1</span></code>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
     <span class="s2">"Ant-v5"</span><span class="p">,</span>
     <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">,</span>
     <span class="n">forward_reward_weight</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
@@ -539,139 +587,122 @@ the arguments for more detailed information.</p>
         <span class="mf">0.75</span><span class="p">,</span>
     <span class="p">),</span>  <span class="c1"># set to avoid sampling steps where the robot has fallen or jumped too high</span>
     <span class="n">include_cfrc_ext_in_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
     <span class="n">frame_skip</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
     <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
 <span class="p">)</span>
-
-<span class="c1"># Note: If you need a different termination condition, you can write your own `TerminationWrapper`</span>
-<span class="c1"># (see the documentation).</span>
 </pre></div>
 </div>
+<p>If you need a different termination condition, you can write your own wrapper that overrides
+<a class="reference internal" href="../../../api/wrappers/#gymnasium.Wrapper.step" title="gymnasium.Wrapper.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">gymnasium.Wrapper.step()</span></code></a> and changes <code class="docutils literal notranslate"><span class="pre">terminated</span></code> (see <a class="reference internal" href="../implementing_custom_wrappers/"><span class="doc">Implementing Custom Wrappers</span></a>).</p>
 </section>
 <section id="step-2-3-tweaking-the-environment-reward-parameters">
 <h2>Step 2.3 - Tweaking the Environment Reward Parameters<a class="headerlink" href="#step-2-3-tweaking-the-environment-reward-parameters" title="Link to this heading">¶</a></h2>
-<p>The arguments of interest are <cite>forward_reward_weight</cite>, <cite>ctrl_cost_weight</cite>, <cite>contact_cost_weight</cite>,
-<cite>healthy_reward</cite>, and <cite>main_body</cite>.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># For the arguments `forward_reward_weight`, `ctrl_cost_weight`, `contact_cost_weight` and `healthy_reward`</span>
-<span class="c1"># we have to pick values that make sense for our robot, you can use the default `MuJoCo/Ant`</span>
-<span class="c1"># parameters for references and tweak them if a change is needed for your environment.</span>
-<span class="c1"># In the case of `Go1` we only change the `ctrl_cost_weight` since it has a higher actuator force range.</span>
-
-<span class="c1"># For the argument `main_body` we have to choose which body part is the main body</span>
-<span class="c1"># (usually called something like "torso" or "trunk" in the model file) for the calculation</span>
-<span class="c1"># of the `forward_reward`, in the case of `Go1` it is the `"trunk"`</span>
-<span class="c1"># (Note: in most cases including this one, it can be left at the default value).</span>
-
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+<p>The arguments of interest are <code class="docutils literal notranslate"><span class="pre">forward_reward_weight</span></code>, <code class="docutils literal notranslate"><span class="pre">ctrl_cost_weight</span></code>, <code class="docutils literal notranslate"><span class="pre">contact_cost_weight</span></code>,
+<code class="docutils literal notranslate"><span class="pre">healthy_reward</span></code>, and <code class="docutils literal notranslate"><span class="pre">main_body</span></code>.</p>
+<p>For the arguments <code class="docutils literal notranslate"><span class="pre">forward_reward_weight</span></code>, <code class="docutils literal notranslate"><span class="pre">ctrl_cost_weight</span></code>, <code class="docutils literal notranslate"><span class="pre">contact_cost_weight</span></code> and <code class="docutils literal notranslate"><span class="pre">healthy_reward</span></code>
+we have to pick values that make sense for our robot. You can use the default <code class="docutils literal notranslate"><span class="pre">MuJoCo/Ant</span></code>
+parameters for reference and tweak them if a change is needed for your environment.
+In the case of <code class="docutils literal notranslate"><span class="pre">Go1</span></code> we only change the <code class="docutils literal notranslate"><span class="pre">ctrl_cost_weight</span></code>, setting it to <code class="docutils literal notranslate"><span class="pre">0</span></code>. The control cost is the
+weighted sum of the squared actions, and the actions of <code class="docutils literal notranslate"><span class="pre">Go1</span></code> are target joint angles (in radians) for its
+position actuators, rather than torques as in <code class="docutils literal notranslate"><span class="pre">Ant</span></code>. The cost would therefore penalise the robot for standing:
+with the default weight of <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, holding the “home” pose of the model costs about <code class="docutils literal notranslate"><span class="pre">8.1</span></code> per step, far
+outweighing the <code class="docutils literal notranslate"><span class="pre">healthy_reward</span></code> of <code class="docutils literal notranslate"><span class="pre">1</span></code>. To encourage smooth or efficient movement, you could instead write a
+wrapper that penalises the distance of the action from the “home” pose, or from the previous action.</p>
+<p>For the argument <code class="docutils literal notranslate"><span class="pre">main_body</span></code> we have to choose which body part is the main body
+(usually called something like “torso” or “trunk” in the model file) for the calculation
+of the <code class="docutils literal notranslate"><span class="pre">forward_reward</span></code>; in the case of <code class="docutils literal notranslate"><span class="pre">Go1</span></code> it is the <code class="docutils literal notranslate"><span class="pre">&quot;trunk&quot;</span></code>
+(in most cases including this one, it can be left at the default value).</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
     <span class="s2">"Ant-v5"</span><span class="p">,</span>
     <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">,</span>
     <span class="n">forward_reward_weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># kept the same as the 'Ant' environment</span>
-    <span class="n">ctrl_cost_weight</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>  <span class="c1"># changed because of the stronger motors of `Go1`</span>
+    <span class="n">ctrl_cost_weight</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>  <span class="c1"># disabled because the actions of `Go1` are target joint angles</span>
     <span class="n">contact_cost_weight</span><span class="o">=</span><span class="mf">5e-4</span><span class="p">,</span>  <span class="c1"># kept the same as the 'Ant' environment</span>
     <span class="n">healthy_reward</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># kept the same as the 'Ant' environment</span>
     <span class="n">main_body</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># represents the "trunk" of the `Go1` robot</span>
     <span class="n">healthy_z_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.195</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">),</span>
     <span class="n">include_cfrc_ext_in_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
     <span class="n">frame_skip</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
     <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
 <span class="p">)</span>
-
-<span class="c1"># Note: If you need a different reward function, you can write your own `RewardWrapper`</span>
-<span class="c1"># (see the documentation).</span>
 </pre></div>
 </div>
+<p>If you need a different reward function, you can write your own <a class="reference internal" href="../../../api/wrappers/reward_wrappers/#gymnasium.RewardWrapper" title="gymnasium.RewardWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">gymnasium.RewardWrapper</span></code></a>
+(see <a class="reference internal" href="../implementing_custom_wrappers/"><span class="doc">Implementing Custom Wrappers</span></a>).</p>
 </section>
 <section id="step-2-4-tweaking-the-environment-observation-parameters">
 <h2>Step 2.4 - Tweaking the Environment Observation Parameters<a class="headerlink" href="#step-2-4-tweaking-the-environment-observation-parameters" title="Link to this heading">¶</a></h2>
-<p>The arguments of interest are <cite>include_cfrc_ext_in_observation</cite> and
-<cite>exclude_current_positions_from_observation</cite>.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Here for `Go1` we have no particular reason to change them.</span>
-
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+<p>The arguments of interest are <code class="docutils literal notranslate"><span class="pre">include_cfrc_ext_in_observation</span></code> and
+<code class="docutils literal notranslate"><span class="pre">exclude_current_positions_from_observation</span></code>.</p>
+<p>Here for <code class="docutils literal notranslate"><span class="pre">Go1</span></code> we have no particular reason to change them.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
     <span class="s2">"Ant-v5"</span><span class="p">,</span>
     <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">,</span>
     <span class="n">forward_reward_weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-    <span class="n">ctrl_cost_weight</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+    <span class="n">ctrl_cost_weight</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
     <span class="n">contact_cost_weight</span><span class="o">=</span><span class="mf">5e-4</span><span class="p">,</span>
     <span class="n">healthy_reward</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">main_body</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">healthy_z_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.195</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">),</span>
     <span class="n">include_cfrc_ext_in_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># kept the same as the 'Ant' environment</span>
-    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># kept the same as the 'Ant' environment</span>
-    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+    <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># kept the same as the 'Ant' environment</span>
+    <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
     <span class="n">frame_skip</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
     <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
 <span class="p">)</span>
-
-
-<span class="c1"># Note: If you need additional observation elements (such as additional sensors),</span>
-<span class="c1"># you can write your own `ObservationWrapper` (see the documentation).</span>
 </pre></div>
 </div>
+<p>If you need additional observation elements (such as additional sensors),
+you can write your own <a class="reference internal" href="../../../api/wrappers/observation_wrappers/#gymnasium.ObservationWrapper" title="gymnasium.ObservationWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">gymnasium.ObservationWrapper</span></code></a> (see <a class="reference internal" href="../implementing_custom_wrappers/"><span class="doc">Implementing Custom Wrappers</span></a>).</p>
+</section>
+<section id="step-2-5-setting-the-starting-pose">
+<h2>Step 2.5 - Setting the Starting Pose<a class="headerlink" href="#step-2-5-setting-the-starting-pose" title="Link to this heading">¶</a></h2>
+<p>By default, each episode starts from the reference pose of the model (plus the reset noise). For <code class="docutils literal notranslate"><span class="pre">Go1</span></code> this is
+with straight legs, which its actuators can’t hold. The model file also defines a “home” keyframe, in which the robot
+stands with its legs bent. There is no argument to select a keyframe, so after making the environment
+we replace the initial joint positions, <code class="docutils literal notranslate"><span class="pre">init_qpos</span></code>, that <code class="docutils literal notranslate"><span class="pre">reset</span></code> uses:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">env</span><span class="o">.</span><span class="n">unwrapped</span><span class="o">.</span><span class="n">init_qpos</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">unwrapped</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="s2">"home"</span><span class="p">)</span><span class="o">.</span><span class="n">qpos</span>
+</pre></div>
+</div>
+<p>If your model doesn’t have a keyframe, you can set <code class="docutils literal notranslate"><span class="pre">init_qpos</span></code> to the joint positions of a stable pose yourself.
+To set it for every environment that you make, e.g., for a vector environment, make the environment in a function.</p>
 </section>
 <section id="step-3-train-your-agent">
 <h2>Step 3 - Train your Agent<a class="headerlink" href="#step-3-train-your-agent" title="Link to this heading">¶</a></h2>
-<p>Finally, we are done, we can use a RL algorithm to train an agent to walk/run the <cite>Go1</cite> robot.
-Note: If you have followed this guide with your own robot model, you may discover
-during training that some environment parameters were not as desired,
+<p>Finally, we are done, we can use an RL algorithm to train an agent to walk/run the <code class="docutils literal notranslate"><span class="pre">Go1</span></code> robot.
+If you have followed this guide with your own robot model, you may discover
+during training that some environment parameters were not as desired;
 feel free to go back to step 2 and change anything as needed.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">"""Run the final Go1 environment setup."""</span>
-    <span class="c1"># Note: The original tutorial includes an image showing the Go1 robot in the environment.</span>
-    <span class="c1"># The image is available at: https://github.com/Kallinteris-Andreas/Gymnasium-kalli/assets/30759571/bf1797a3-264d-47de-b14c-e3c16072f695</span>
+<a class="reference internal image-reference" href="https://github.com/Kallinteris-Andreas/Gymnasium-kalli/assets/30759571/bf1797a3-264d-47de-b14c-e3c16072f695"><img alt="The Go1 robot in the environment" src="https://github.com/Kallinteris-Andreas/Gymnasium-kalli/assets/30759571/bf1797a3-264d-47de-b14c-e3c16072f695" width="400" />
+</a>
+<p>Before training, we check that the environment runs by taking random actions for a few steps
+(with random actions, the robot falls and the episode terminates after only a few steps).
+Replace <code class="docutils literal notranslate"><span class="pre">env.action_space.sample()</span></code> with the actions of your agent.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
-    <span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
-        <span class="s2">"Ant-v5"</span><span class="p">,</span>
-        <span class="n">xml_file</span><span class="o">=</span><span class="s2">"./mujoco_menagerie/unitree_go1/scene.xml"</span><span class="p">,</span>
-        <span class="n">forward_reward_weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">ctrl_cost_weight</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
-        <span class="n">contact_cost_weight</span><span class="o">=</span><span class="mf">5e-4</span><span class="p">,</span>
-        <span class="n">healthy_reward</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">main_body</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">healthy_z_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.195</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">),</span>
-        <span class="n">include_cfrc_ext_in_observation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">exclude_current_positions_from_observation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">reset_noise_scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
-        <span class="n">frame_skip</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span>
-        <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-        <span class="n">render_mode</span><span class="o">=</span><span class="s2">"rgb_array"</span><span class="p">,</span>  <span class="c1"># Change to "human" to visualize</span>
-    <span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">action</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span>  <span class="c1"># Replace with your agent's action</span>
+    <span class="n">obs</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
 
-    <span class="c1"># Example of running the environment for a few steps</span>
-    <span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">terminated</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">:</span>
+        <span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 
-    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
-        <span class="n">action</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span>  <span class="c1"># Replace with your agent's action</span>
-        <span class="n">obs</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">terminated</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">:</span>
-            <span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
-
-    <span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Environment tested successfully!"</span><span class="p">)</span>
-
-    <span class="c1"># Now you would typically:</span>
-    <span class="c1"># 1. Set up your RL algorithm</span>
-    <span class="c1"># 2. Train the agent</span>
-    <span class="c1"># 3. Evaluate the agent's performance</span>
+<span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Environment tested successfully!"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
 <section id="epilogue">
 <h2>Epilogue<a class="headerlink" href="#epilogue" title="Link to this heading">¶</a></h2>
 <p>You can follow this guide to create most quadruped environments.
-To create humanoid/bipedal robots, you can also follow this guide using the <cite>Gymnasium/MuJoCo/Humnaoid-v5</cite> framework.</p>
-<p>Note: The original tutorial includes a video demonstration of the trained Go1 robot walking.
-The video shows the robot achieving a speed of up to 4.7 m/s according to the manufacturer.
-In the original tutorial, this video is embedded from:
-<a class="reference external" href="https://odysee.com/$/embed/&#64;Kallinteris-Andreas:7/video0-step-0-to-step-1000:1?r=6fn5jA9uZQUZXGKVpwtqjz1eyJcS3hj3">https://odysee.com/$/embed/&#64;Kallinteris-Andreas:7/video0-step-0-to-step-1000:1?r=6fn5jA9uZQUZXGKVpwtqjz1eyJcS3hj3</a></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Author: @kallinteris-andreas (https://github.com/Kallinteris-Andreas)</span>
-</pre></div>
-</div>
+To create humanoid/bipedal robots, you can also follow this guide using the <code class="docutils literal notranslate"><span class="pre">Gymnasium/MuJoCo/Humanoid-v5</span></code> framework.</p>
+<p>There is a <a class="reference external" href="https://odysee.com/$/embed/&#64;Kallinteris-Andreas:7/video0-step-0-to-step-1000:1?r=6fn5jA9uZQUZXGKVpwtqjz1eyJcS3hj3">video of the trained Go1 robot walking</a>,
+reaching speeds of up to 4.7 m/s, the maximum speed according to the manufacturer.</p>
+<p>Author: <a class="reference external" href="https://github.com/Kallinteris-Andreas">&#64;kallinteris-andreas</a></p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-tutorials-gymnasium-basics-load-quadruped-model-py">
 <div class="sphx-glr-download sphx-glr-download-python docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/77b6f939cde2f4c2527699ab9be4f434/load_quadruped_model.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">load_quadruped_model.py</span></code></a></p>
@@ -718,6 +749,7 @@ In the original tutorial, this video is embedded from:
               <div class="copyright">
                 Copyright &#169; 2026 Farama Foundation
               </div>
+              <script defer src="../../../_static/farama/copyright-year.js"></script>
               <!--
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -740,10 +772,11 @@ In the original tutorial, this video is embedded from:
           
         </footer>
       </div>
-      <aside class="toc-drawer">
+      <aside id="page-contents" aria-label="On this page" class="toc-drawer">
         
         
         <div class="toc-sticky toc-scroll">
+          <button class="drawer-close" aria-label="Close table of contents">&times;</button>
           <div class="toc-title-container">
             <span class="toc-title">
               On this page
@@ -761,6 +794,7 @@ In the original tutorial, this video is embedded from:
 <li><a class="reference internal" href="#step-2-2-tweaking-the-environment-termination-parameters">Step 2.2 - Tweaking the Environment Termination Parameters</a></li>
 <li><a class="reference internal" href="#step-2-3-tweaking-the-environment-reward-parameters">Step 2.3 - Tweaking the Environment Reward Parameters</a></li>
 <li><a class="reference internal" href="#step-2-4-tweaking-the-environment-observation-parameters">Step 2.4 - Tweaking the Environment Observation Parameters</a></li>
+<li><a class="reference internal" href="#step-2-5-setting-the-starting-pose">Step 2.5 - Setting the Starting Pose</a></li>
 <li><a class="reference internal" href="#step-3-train-your-agent">Step 3 - Train your Agent</a></li>
 <li><a class="reference internal" href="#epilogue">Epilogue</a></li>
 </ul>
@@ -776,283 +810,67 @@ In the original tutorial, this video is embedded from:
     </div>
   </div>
 </div>
-    <script>
-      const toggleMenu = () => {
-        const menuBtn = document.querySelector(".farama-header-menu__btn");
-        const menuContainer = document.querySelector(".farama-header-menu-container");
-        if (document.querySelector(".farama-header-menu").classList.contains("active")) {
-          menuBtn.setAttribute("aria-expanded", "false");
-          menuContainer.setAttribute("aria-hidden", "true");
-        } else {
-          menuBtn.setAttribute("aria-expanded", "true");
-          menuContainer.setAttribute("aria-hidden", "false");
-        }
-        document.querySelector(".farama-header-menu").classList.toggle("active");
-      }
-
-      document.querySelector(".farama-header-menu__btn").addEventListener("click", toggleMenu);
-      document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
-    </script>
-
+      <script src="../../../_static/documentation_options.js?v=74824699"></script>
+      
     
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6H9C8TWXZ8"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      
+    
+      
+      <template id="search-highlighter"><script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script></template>
       <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-6H9C8TWXZ8');
-        }
         (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
+          const script = document.getElementById("search-highlighter").content.querySelector("script");
+          const disable = () => { window.SPHINX_HIGHLIGHT_ENABLED = false; };
+          try {
+            localStorage.getItem("sphinx_highlight_terms");
+          } catch {
+            disable();
+            return;
+          }
+          script.onerror = disable;
+          script.async = false;
+          document.head.append(script);
+        })();
       </script>
-
-    <script src="../../../_static/documentation_options.js?v=74824699"></script>
-    <script src="../../../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../../../_static/scripts/celshast.js?v=a788a8c6"></script>
+      
     
-    <script>
-
-      const createProjectsList = (projects, displayImages) => {
-        const ulElem = Object.assign(document.createElement('ul'),
-          {
-            className:'farama-header-menu-list',
-          }
-        )
-        for (let project of projects) {
-          const liElem = document.createElement("li");
-          const aElem = Object.assign(document.createElement("a"),
-            {
-              href: project.link
-            }
-          );
-          liElem.appendChild(aElem);
-          if (displayImages) {
-            const imgElem = Object.assign(document.createElement("img"),
-              {
-                src: project.image ? imagesBasepath + project.image : imagesBasepath + "/farama_black.svg",
-                alt: `${project.name} logo`,
-                className: "farama-black-logo-invert"
-              }
-            );
-            aElem.appendChild(imgElem);
-          }
-          aElem.appendChild(document.createTextNode(project.name));
-          ulElem.appendChild(liElem);
-        }
-        return ulElem;
-      }
-
-      // Create menu with Farama projects by using the API at farama.org/api/projects.json
-      const createCORSRequest = (method, url) => {
-        let xhr = new XMLHttpRequest();
-        xhr.responseType = 'json';
-
-        if ("withCredentials" in xhr) {
-          xhr.open(method, url, true);
-        } else if (typeof XDomainRequest != "undefined") {
-          // IE8 & IE9
-          xhr = new XDomainRequest();
-          xhr.open(method, url);
-        } else {
-          // CORS not supported.
-          xhr = null;
-        }
-        return xhr;
-      };
-
-      const url = 'https://farama.org/api/projects.json';
-      const imagesBasepath = "https://farama.org/assets/images"
-      const method = 'GET';
-      let xhr = createCORSRequest(method, url);
-
-      xhr.onload = () => {
-        const jsonResponse = xhr.response;
-        const sections = {
-          "Core Projects": [],
-          "Foundation": [
-            {
-              name: "About",
-              link: "https://farama.org/about"
-            },
-            {
-              name: "Standards",
-              link: "https://farama.org/project_standards",
-            },
-            {
-              name: "Donate",
-              link: "https://farama.org/donations"
-            }
-          ],
-          "Mature Projects": {
-            "Documentation": [],
-          },
-          "Incubating Projects": {
-            "Documentation": [],
-            "Repositories": [],
-          }
-        }
-
-        // Categorize projects
-        Object.keys(jsonResponse).forEach(key => {
-          projectJson = jsonResponse[key];
-          if (projectJson.website !== null) {
-            projectJson.link = projectJson.website;
-          } else {
-            projectJson.link = projectJson.github;
-          }
-          if (projectJson.type === "core") {
-            sections["Core Projects"].push(projectJson)
-          } else if (projectJson.type == "mature") {
-            if (projectJson.website !== null) {
-              sections["Mature Projects"]["Documentation"].push(projectJson)
-            }
-          } else {
-            if (projectJson.website !== null) {
-              sections["Incubating Projects"]["Documentation"].push(projectJson)
-            } else {
-              sections["Incubating Projects"]["Repositories"].push(projectJson)
-            }
-          }
-        })
-
-        const menuContainer = document.querySelector(".farama-header-menu__body");
-
-        const stackedColumnElem = Object.assign(
-          document.createElement('div'), {
-            style: 'display: flex; flex-direction: column;'
-          }
-        );
-        const stackedKeys = new Set(["Core Projects", "Foundation"]);
-
-        Object.keys(sections).forEach((key, i) => {
-          const sectionElem = Object.assign(
-            document.createElement('div'), {
-              className:'farama-header-menu__section',
-            }
-          )
-          sectionElem.appendChild(Object.assign(document.createElement('span'),
-            {
-              className:'farama-header-menu__section-title' ,
-              innerText: key
-            }
-          ))
-          // is not a list
-          if (sections[key].constructor !== Array) {
-            const subSections = sections[key];
-            const subSectionContainerElem = Object.assign(
-                document.createElement('div'), {
-                  className:'farama-header-menu__subsections-container',
-                  style: 'display: flex'
-                }
-            )
-            Object.keys(subSections).forEach((subKey, i) => {
-              const subSectionElem = Object.assign(
-                document.createElement('div'), {
-                  className:'farama-header-menu__subsection',
-                }
-              )
-              subSectionElem.appendChild(Object.assign(document.createElement('span'),
-                {
-                  className:'farama-header-menu__subsection-title' ,
-                  innerText: subKey
-                }
-              ))
-              const ulElem = createProjectsList(subSections[subKey], key !== 'Foundation');
-              subSectionElem.appendChild(ulElem);
-              subSectionContainerElem.appendChild(subSectionElem);
-            })
-            sectionElem.appendChild(subSectionContainerElem);
-          } else {
-            const projects = sections[key];
-            const ulElem = createProjectsList(projects, true);
-            sectionElem.appendChild(ulElem);
-          }
-          if (stackedKeys.has(key)) {
-            if (!stackedColumnElem.parentNode) {
-              menuContainer.appendChild(stackedColumnElem);
-            }
-            stackedColumnElem.appendChild(sectionElem);
-          } else {
-            menuContainer.appendChild(sectionElem);
-          }
-        });
-      }
-
-      xhr.onerror = function() {
-        console.error("Unable to load projects");
-      };
-
-      xhr.send();
-    </script>
+      <script src="../../../_static/scripts/celshast.js?v=1225288b"></script>
+      
+    
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      
+    
+      <script src="../../../_static/copybutton.js?v=ccdb6887"></script>
+      
+    
+    <script defer src="https://farama.org/assets/docs/shared.js"></script>
 
     
     <script>
       const versioningConfig = {
-        githubUser: 'Farama-Foundation',
-        githubRepo: 'Gymnasium',
+        githubUser: "Farama-Foundation",
+        githubRepo: "Gymnasium",
       };
-      fetch('/main/_static/versioning/versioning_menu.html').then(response => {
-        if (response.status === 200) {
-            response.text().then(text => {
-                const container = document.createElement("div");
-                container.innerHTML = text;
-                document.querySelector("body").appendChild(container);
-                // innerHtml doenst evaluate scripts, we need to add them dynamically
-                Array.from(container.querySelectorAll("script")).forEach(oldScript => {
-                    const newScript = document.createElement("script");
-                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-                    oldScript.parentNode.replaceChild(newScript, oldScript);
-                });
-            });
-        } else {
-            console.warn("Unable to load versioning menu", response);
-        }
-      });
+      fetch("/main/_static/versioning/versioning_menu.html")
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.text();
+        })
+        .then(html => {
+          const template = document.createElement("template");
+          template.innerHTML = html;
+          if (!template.content.querySelector(".versions_menu")) return;
+          // Scripts in template content are inert. Activate the shared menu scripts.
+          for (const script of template.content.querySelectorAll("script")) {
+            const active = document.createElement("script");
+            active.textContent = script.textContent;
+            script.replaceWith(active);
+          }
+          const toolbar = document.querySelector(".content-icon-container");
+          (toolbar || document.body).prepend(template.content);
+        })
+        .catch(error => console.warn("Unable to load versioning menu", error));
     </script>
 
     </body>
